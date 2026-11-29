@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, ChevronDown, ChevronLeft, ChevronRight, HeartHandshake, Leaf,
+  ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Heart, HeartHandshake, Leaf,
   Menu, Minus, Plus, Search, ShoppingCart, Smile, Truck, UserRound, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/dm-sans/wght-italic.css';
 import { categories, collectionHref, collectionNames, productHref, products } from './catalog.js';
 import ProductPage from './ProductPage.jsx';
+import { ProductGrid } from './ProductCard.jsx';
+import { CollectionPage, DealsPage, FavouritesPage } from './BrowsePage.jsx';
 import './style.css';
 
 const benefits = [
@@ -29,11 +31,14 @@ const announcements = [
 ];
 
 const cartKey = 'together420-cart';
+const favouritesKey = 'together420-favourites';
 const params = new URLSearchParams(window.location.search);
 const productId = params.get('product');
 const activeProduct = products.find(({ id }) => id === productId);
 const requestedCollection = params.get('collection');
-const initialFilter = collectionNames.includes(requestedCollection) ? requestedCollection : 'Best Sellers';
+const collectionName = collectionNames.includes(requestedCollection) ? requestedCollection : null;
+const page = params.get('page');
+const isHome = !productId && !collectionName && page !== 'deals' && page !== 'favourites';
 
 function readCart() {
   try {
@@ -47,24 +52,18 @@ function readCart() {
   }
 }
 
-function ProductCard({ product, onAdd }) {
-  return (
-    <article className="product">
-      <a className="product-link" href={productHref(product.id)}>
-        <div className="product-photo">
-          <img src={product.photos[0]} alt="" loading="lazy" />
-          {product.featured && <span>Bestseller</span>}
-        </div>
-        <div className="product-info">
-          <p>{product.type}</p>
-          <h3>{product.name}</h3>
-        </div>
-      </a>
-      <button type="button" className="add" onClick={() => onAdd(product.id, 1)}>
-        <Plus aria-hidden="true" /> Add to Cart<span className="sr-only">, {product.name}</span>
-      </button>
-    </article>
-  );
+function readFavourites(fallback = []) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(favouritesKey) ?? '[]');
+    return Array.isArray(saved) ? products.flatMap(({ id }) => saved.includes(id) ? [id] : []) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function shopHref(label) {
+  const product = products.find(({ name }) => name === label);
+  return product ? productHref(product.id) : collectionHref(label);
 }
 
 function Brand() {
@@ -75,7 +74,7 @@ function Brand() {
   );
 }
 
-function ShopNavigation({ onSelect, aboutHref }) {
+function ShopNavigation({ aboutHref }) {
   const [openMenu, setOpenMenu] = useState(null);
   const navigationRef = useRef(null);
 
@@ -117,15 +116,15 @@ function ShopNavigation({ onSelect, aboutHref }) {
           <ul className="nav-options" id={`nav-options-${label}`} hidden={openMenu !== label}>
             {items.map((item) => (
               <li key={item}>
-                <button type="button" onClick={() => {
-                  setOpenMenu(null);
-                  onSelect(item);
-                }}>{item === label ? `All ${item}` : item}</button>
+                <a href={shopHref(item)} onClick={() => setOpenMenu(null)}>
+                  {item === label ? `All ${item}` : item}
+                </a>
               </li>
             ))}
           </ul>
         </div>
       ))}
+      <a href="?page=deals" aria-current={page === 'deals' ? 'page' : undefined} onClick={() => setOpenMenu(null)}>Deals</a>
       <a href={aboutHref} onClick={() => setOpenMenu(null)}>About</a>
     </nav>
   );
@@ -133,16 +132,13 @@ function ShopNavigation({ onSelect, aboutHref }) {
 
 function App() {
   const [announcement, setAnnouncement] = useState(0);
-  const [filter, setFilter] = useState(initialFilter);
   const [panel, setPanel] = useState(null);
   const dialogRef = useRef(null);
   const [query, setQuery] = useState('');
   const [bag, setBag] = useState(readCart);
-  const aboutHref = productId ? './#about' : '#about';
+  const [favourites, setFavourites] = useState(() => readFavourites());
+  const aboutHref = isHome ? '#about' : './#about';
   const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0);
-  const shown = filter === 'Best Sellers'
-    ? products.slice(0, 4)
-    : products.filter((product) => filter === 'All Products' || product.categories.includes(filter));
   const results = products.filter((product) =>
     `${product.name} ${product.type}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -161,34 +157,43 @@ function App() {
   }, [bag]);
 
   useEffect(() => {
-    const restoreCart = (event) => {
-      if (event.persisted) setBag(readCart());
+    const restorePage = (event) => {
+      if (event.persisted) {
+        setBag(readCart());
+        setFavourites(readFavourites());
+      }
     };
-    window.addEventListener('pageshow', restoreCart);
-    return () => window.removeEventListener('pageshow', restoreCart);
+    const syncFavourites = (event) => {
+      if (event.key === favouritesKey || event.key === null) setFavourites(readFavourites());
+    };
+    window.addEventListener('pageshow', restorePage);
+    window.addEventListener('storage', syncFavourites);
+    return () => {
+      window.removeEventListener('pageshow', restorePage);
+      window.removeEventListener('storage', syncFavourites);
+    };
   }, []);
 
   useEffect(() => {
     if (activeProduct) document.title = `${activeProduct.name} | Together 420`;
     else if (productId) document.title = 'Product unavailable | Together 420';
-    else if (window.location.hash === '#collection' || window.location.hash === '#about') {
+    else if (page === 'deals') document.title = 'Deals | Together 420';
+    else if (page === 'favourites') document.title = 'Favourites | Together 420';
+    else if (collectionName) document.title = `${collectionName} | Together 420`;
+    if (window.location.hash === '#collection' || window.location.hash === '#about') {
       document.querySelector(window.location.hash)?.scrollIntoView();
     }
   }, []);
 
-  function shop(nextFilter) {
-    const product = products.find(({ name }) => name === nextFilter);
-    if (product || productId) {
-      window.location.assign(product ? productHref(product.id) : collectionHref(nextFilter));
-      return;
+  function toggleFavourite(id) {
+    const current = readFavourites(favourites);
+    const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+    try {
+      localStorage.setItem(favouritesKey, JSON.stringify(next));
+    } catch {
+      // Keep favourites available in the current page when storage is unavailable.
     }
-    setFilter(nextFilter);
-    setPanel(null);
-    window.history.replaceState(null, '', collectionHref(nextFilter));
-    requestAnimationFrame(() => {
-      document.getElementById('collection-title').focus({ preventScroll: true });
-      document.getElementById('collection').scrollIntoView({ block: 'start' });
-    });
+    setFavourites(next);
   }
 
   function changeQuantity(id, change) {
@@ -205,6 +210,8 @@ function App() {
     changeQuantity(id, quantity);
     setPanel('bag');
   }
+
+  const grid = { onAdd: addToCart, favourites, onToggle: toggleFavourite };
 
   function closePanel() {
     dialogRef.current.close();
@@ -224,10 +231,11 @@ function App() {
         <div className="shell navigation">
           <button className="mobile-menu icon-button" aria-label="Open menu" onClick={() => setPanel('menu')}><Menu /></button>
           <Brand />
-          <ShopNavigation onSelect={shop} aboutHref={aboutHref} />
+          <ShopNavigation aboutHref={aboutHref} />
           <div className="controls">
             <button className="icon-button" aria-label="Search products" onClick={() => setPanel('search')}><Search /></button>
             <button className="icon-button account" aria-label="Account" onClick={() => setPanel('account')}><UserRound /></button>
+            <a className="icon-button favourites-link" href="?page=favourites" aria-label="Favourites" aria-current={page === 'favourites' ? 'page' : undefined}><Heart aria-hidden="true" /></a>
             <button className="icon-button bag" aria-label={`Shopping cart, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={() => setPanel('bag')}><ShoppingCart />{count > 0 && <span>{count}</span>}</button>
           </div>
         </div>
@@ -235,14 +243,10 @@ function App() {
 
       {activeProduct ? (
         <main className="shell product-page">
-          <ProductPage product={activeProduct} onAdd={addToCart} />
+          <ProductPage product={activeProduct} saved={favourites.includes(activeProduct.id)} {...grid} />
           <section className="related-products" aria-labelledby="related-title">
             <h2 id="related-title">You may also like</h2>
-            <div className="product-grid">
-              {products.filter(({ id }) => id !== activeProduct.id).map((product) => (
-                <ProductCard key={product.id} product={product} onAdd={addToCart} />
-              ))}
-            </div>
+            <ProductGrid items={products.filter(({ id }) => id !== activeProduct.id)} {...grid} />
           </section>
         </main>
       ) : productId ? (
@@ -250,6 +254,12 @@ function App() {
           <h1>Product unavailable</h1>
           <a className="pill" href={collectionHref('All Products')}>Browse All Products <ArrowRight /></a>
         </main>
+      ) : page === 'deals' ? (
+        <DealsPage />
+      ) : page === 'favourites' ? (
+        <FavouritesPage {...grid} />
+      ) : collectionName ? (
+        <CollectionPage name={collectionName} {...grid} />
       ) : (
         <main>
           <section className="hero" aria-labelledby="hero-title">
@@ -258,7 +268,7 @@ function App() {
                 Good Vibes.<br /><span>Together.</span>
               </h1>
               <p>CBD-infused sparkling drinks and snacks for taking a moment, together.</p>
-              <button className="pill" onClick={() => shop('All Products')}>Shop the Collection <ArrowRight /></button>
+              <a className="pill" href={collectionHref('All Products')}>Shop the Collection <ArrowRight aria-hidden="true" /></a>
             </div>
           </section>
 
@@ -273,24 +283,20 @@ function App() {
               <h2 id="category-title">Shop by category</h2>
               <nav className="categories" aria-labelledby="category-title">
                 {categories.map((category) => (
-                  <button key={category.name} type="button" className="category" onClick={() => shop(category.name)}>
+                  <a key={category.name} className="category" href={collectionHref(category.name)}>
                     <img src={category.photo} alt="" />
                     <span>{category.name} <ArrowRight aria-hidden="true" /></span>
-                  </button>
+                  </a>
                 ))}
               </nav>
             </section>
             <section className="collection" id="collection" aria-labelledby="collection-title">
               <div className="collection-intro">
-                <h2 id="collection-title" tabIndex={-1}>{filter === 'Best Sellers' ? 'Our Best Sellers' : filter}</h2>
-                {filter === 'Best Sellers' && <p>Meet the sparkling drinks and snacks our customers reach for first.</p>}
-                <button className="pill pill-small" onClick={() => shop(filter === 'Best Sellers' ? 'All Products' : 'Best Sellers')}>
-                  {filter === 'Best Sellers' ? 'Shop All Products' : 'Shop Best Sellers'} <ArrowRight />
-                </button>
+                <h2 id="collection-title">Our Best Sellers</h2>
+                <p>Meet the sparkling drinks and snacks our customers reach for first.</p>
+                <a className="pill pill-small" href={collectionHref('All Products')}>Shop All Products <ArrowRight aria-hidden="true" /></a>
               </div>
-              <div className="product-grid">
-                {shown.map((product) => <ProductCard key={product.id} product={product} onAdd={addToCart} />)}
-              </div>
+              <ProductGrid items={products.slice(0, 4)} {...grid} />
             </section>
             <section className="about" id="about" aria-labelledby="about-title">
               <div>
@@ -298,8 +304,8 @@ function App() {
                 <p>Bring something to share, from fruit-forward sparkling drinks to oat bars and gummies.</p>
               </div>
               <div className="about-actions">
-                <button className="pill pill-small" onClick={() => shop('Drinks')}>Shop Drinks <ArrowRight /></button>
-                <button className="pill pill-small" onClick={() => shop('Snacks')}>Shop Snacks <ArrowRight /></button>
+                <a className="pill pill-small" href={collectionHref('Drinks')}>Shop Drinks <ArrowRight aria-hidden="true" /></a>
+                <a className="pill pill-small" href={collectionHref('Snacks')}>Shop Snacks <ArrowRight aria-hidden="true" /></a>
               </div>
             </section>
           </div>
@@ -344,10 +350,11 @@ function App() {
             <p className="notice">Checkout is unavailable in this storefront preview.</p>
           </>}
           {panel === 'menu' && <ul className="dialog-list">
-            {['All Products', ...categories.map((category) => category.name)].map((name) => <li key={name}><button onClick={() => {
-              closePanel();
-              shop(name);
-            }}>{name}</button></li>)}
+            {['All Products', ...categories.map(({ name }) => name)].map((name) => (
+              <li key={name}><a href={collectionHref(name)}>{name}</a></li>
+            ))}
+            <li><a href="?page=deals">Deals</a></li>
+            <li><a href="?page=favourites">Favourites</a></li>
             <li><a href={aboutHref} onClick={closePanel}>About</a></li>
           </ul>}
           {panel === 'account' && <p>Customer accounts are unavailable in this storefront preview.</p>}

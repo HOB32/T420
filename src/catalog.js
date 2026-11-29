@@ -64,5 +64,5 @@ export const products = [
 ];
 
 export const productHref = (id) => `?product=${encodeURIComponent(id)}`;
-export const collectionHref = (name) => `?collection=${encodeURIComponent(name)}#collection`;
+export const collectionHref = (name) => `?collection=${encodeURIComponent(name)}`;
 export const collectionNames = ['Best Sellers', 'All Products', ...categories.map(({ name }) => name)];

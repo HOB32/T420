@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ChevronRight, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { FavouriteButton } from './ProductCard.jsx';
 import { collectionHref } from './catalog.js';
 
-export default function ProductPage({ product, onAdd }) {
+export default function ProductPage({ product, onAdd, saved, onToggle }) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const category = product.categories[0];
@@ -38,7 +39,10 @@ export default function ProductPage({ product, onAdd }) {
         </div>
         <div className="product-summary">
           <p className="product-kind">{product.type}</p>
-          <h1 id="product-title">{product.name}</h1>
+          <div className="product-title-row">
+            <h1 id="product-title">{product.name}</h1>
+            <FavouriteButton product={product} saved={saved} onToggle={onToggle} />
+          </div>
           <p className="product-description">{product.description}</p>
           <div className="product-purchase">
             <p id="product-quantity-label">Quantity</p>
