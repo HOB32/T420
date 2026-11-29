@@ -5,13 +5,14 @@ import {
   Menu, Minus, Plus, Search, ShoppingCart, Smile, Truck, UserRound, X,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/dm-sans/wght-italic.css';
 import './style.css';
 
 const categories = [
   { name: 'CBD Drinks', image: 0 },
   { name: 'CBD Snacks', image: 1 },
   { name: 'Snack Bars', image: 2 },
-  { name: 'Gummies', image: 1 },
+  { name: 'Gummies', source: './images/gummies.webp' },
   { name: 'More Goodies', image: 3 },
 ];
 
@@ -44,7 +45,11 @@ const announcements = [
 const imagePath = (index) => `./images/product-${index}.webp`;
 
 function Brand() {
-  return <a className="brand" href="#" aria-label="Together 420 home">together<span>420</span><Leaf aria-hidden="true" /></a>;
+  return (
+    <a className="brand" href="#" aria-label="Together 420 home">
+      together<span>420</span><span className="brand-sun" aria-hidden="true"><i /><i /><i /><i /></span>
+    </a>
+  );
 }
 
 function ShopNavigation({ onSelect }) {
@@ -172,8 +177,10 @@ function App() {
       <main>
         <section className="hero" aria-labelledby="hero-title">
           <div className="shell hero-inner">
-            <h1 id="hero-title">Good Vibes.<br /><span>Together.</span></h1>
-            <p>CBD-infused drinks &amp; snacks<br className="desktop-break" /> to help you feel calm, focused,<br className="desktop-break" /> and in the moment.</p>
+            <h1 id="hero-title">
+              Good Vibes.<br /><span>Together.</span>
+            </h1>
+            <p>CBD-infused sparkling drinks and snacks for taking a moment, together.</p>
             <button className="pill" onClick={() => shop('All Products')}>Shop the Collection <ArrowRight /></button>
           </div>
         </section>
@@ -185,18 +192,21 @@ function App() {
         </div>
 
         <div className="shell">
-          <nav className="categories" aria-label="Product categories">
-            {categories.map((category) => (
-              <button key={category.name} type="button" className="category" onClick={() => shop(category.name)}>
-                <img src={imagePath(category.image)} alt="" />
-                <span>{category.name} <ArrowRight aria-hidden="true" /></span>
-              </button>
-            ))}
-          </nav>
+          <section className="category-section" aria-labelledby="category-title">
+            <h2 id="category-title">Shop by category</h2>
+            <nav className="categories" aria-labelledby="category-title">
+              {categories.map((category) => (
+                <button key={category.name} type="button" className="category" onClick={() => shop(category.name)}>
+                  <img src={category.source ?? imagePath(category.image)} alt="" />
+                  <span>{category.name} <ArrowRight aria-hidden="true" /></span>
+                </button>
+              ))}
+            </nav>
+          </section>
           <section className="collection" id="collection" aria-labelledby="collection-title">
             <div className="collection-intro">
               <h2 id="collection-title" tabIndex={-1}>{filter === 'Best Sellers' ? 'Our Best Sellers' : filter}</h2>
-              {filter === 'Best Sellers' && <p>Customer favorites for<br /> a reason.</p>}
+              {filter === 'Best Sellers' && <p>Meet the sparkling drinks and snacks our customers reach for first.</p>}
               <button className="pill pill-small" onClick={() => shop(filter === 'Best Sellers' ? 'All Products' : 'Best Sellers')}>
                 {filter === 'Best Sellers' ? 'Shop All Products' : 'Shop Best Sellers'} <ArrowRight />
               </button>
@@ -208,8 +218,10 @@ function App() {
                     <img src={imagePath(product.image)} alt="" loading="lazy" />
                     {product.featured && <span>Bestseller</span>}
                   </div>
-                  <h3>{product.name}</h3>
-                  <p>{product.type}</p>
+                  <div className="product-info">
+                    <p>{product.type}</p>
+                    <h3>{product.name}</h3>
+                  </div>
                   <button className="add" onClick={() => {
                     changeQuantity(product.name, 1);
                     setPanel('bag');
@@ -218,9 +230,15 @@ function App() {
               ))}
             </div>
           </section>
-          <section className="about" id="about">
-            <h2>Feel good. Together.</h2>
-            <p>Together 420 brings CBD-infused sparkling drinks and snacks to everyday moments, from a quiet break to an afternoon with friends.</p>
+          <section className="about" id="about" aria-labelledby="about-title">
+            <div>
+              <h2 id="about-title">Make time for together.</h2>
+              <p>Bring something to share, from fruit-forward sparkling drinks to oat bars and gummies.</p>
+            </div>
+            <div className="about-actions">
+              <button className="pill pill-small" onClick={() => shop('CBD Drinks')}>Shop Drinks <ArrowRight /></button>
+              <button className="pill pill-small" onClick={() => shop('CBD Snacks')}>Shop Snacks <ArrowRight /></button>
+            </div>
           </section>
         </div>
       </main>
