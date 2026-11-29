@@ -1,6 +1,6 @@
 # Together 420 storefront
 
-A React and Vite storefront template based on the Together 420 design reference. The homepage includes a lifestyle hero, product categories, best sellers, search and a demo shopping bag.
+A React and Vite storefront template based on the Together 420 design reference. The homepage includes a lifestyle hero, product categories, best sellers, search, product pages, and a demo cart.
 
 ## Run locally
 
@@ -13,8 +13,10 @@ Run `npm run build` to compile the site into `dist/`, and `npm run preview` to s
 
 ## Edit the template
 
-- `src/main.jsx` holds the page layout, catalog, categories and preview interactions.
+- `src/catalog.js` holds the catalog, category labels, product copy, and photo references.
+- `src/main.jsx` holds the storefront layout and cart state.
+- `src/ProductPage.jsx` holds the product gallery, breadcrumbs, and purchase controls.
 - `src/style.css` holds the theme and responsive layouts.
 - `public/images/` contains generated WebP mockups for the hero and product imagery.
 
-The catalog and shipping copy come from the design direction and are sample content. The bag resets on reload. Checkout, inventory, accounts and payments are unconnected.
+The catalog and shipping copy come from the design direction and are sample content. The demo cart persists within the current browser tab. Checkout, inventory, accounts and payments are unconnected.
