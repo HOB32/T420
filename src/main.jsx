@@ -30,6 +30,12 @@ const benefits = [
   { Icon: HeartHandshake, lines: ['Together for', 'a Calmer, Happier You'] },
 ];
 
+const shopMenus = [
+  { label: 'Shop', items: ['All Products', 'Best Sellers', ...categories.map(({ name }) => name)] },
+  { label: 'Drinks', items: ['CBD Drinks', ...products.filter(({ categories }) => categories.includes('CBD Drinks')).map(({ name }) => name)] },
+  { label: 'Snacks', items: ['CBD Snacks', 'Snack Bars', 'Gummies', 'More Goodies'] },
+];
+
 const announcements = [
   'Free shipping on orders over $50  |  Feel good. Together.',
   'Good Vibes. Together.',
@@ -39,6 +45,62 @@ const imagePath = (index) => `./images/product-${index}.webp`;
 
 function Brand() {
   return <a className="brand" href="#" aria-label="Together 420 home">together<span>420</span><Leaf aria-hidden="true" /></a>;
+}
+
+function ShopNavigation({ onSelect }) {
+  const [openMenu, setOpenMenu] = useState(null);
+  const navigationRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const dismiss = (event) => {
+      if (!navigationRef.current.contains(event.target)) setOpenMenu(null);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [openMenu]);
+
+  return (
+    <nav
+      ref={navigationRef}
+      aria-label="Main navigation"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && openMenu) {
+          event.preventDefault();
+          document.getElementById(`nav-trigger-${openMenu}`).focus();
+          setOpenMenu(null);
+        }
+      }}
+    >
+      {shopMenus.map(({ label, items }) => (
+        <div className="nav-disclosure" key={label}>
+          <button
+            id={`nav-trigger-${label}`}
+            type="button"
+            aria-expanded={openMenu === label}
+            aria-controls={`nav-options-${label}`}
+            onClick={() => setOpenMenu(openMenu === label ? null : label)}
+          >
+            {label} <ChevronDown aria-hidden="true" />
+          </button>
+          <ul className="nav-options" id={`nav-options-${label}`} hidden={openMenu !== label}>
+            {items.map((item) => (
+              <li key={item}>
+                <button type="button" onClick={() => {
+                  setOpenMenu(null);
+                  onSelect(item);
+                }}>{item}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <a href="#about" onClick={() => setOpenMenu(null)}>About</a>
+    </nav>
+  );
 }
 
 function App() {
@@ -51,7 +113,7 @@ function App() {
   const count = Object.values(bag).reduce((total, quantity) => total + quantity, 0);
   const shown = filter === 'Best Sellers'
     ? products.slice(0, 4)
-    : products.filter((product) => filter === 'All Products' || product.categories.includes(filter));
+    : products.filter((product) => filter === 'All Products' || product.name === filter || product.categories.includes(filter));
   const results = products.filter((product) =>
     `${product.name} ${product.type}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -64,7 +126,10 @@ function App() {
   function shop(nextFilter) {
     setFilter(nextFilter);
     setPanel(null);
-    document.getElementById('collection').scrollIntoView({ block: 'start' });
+    requestAnimationFrame(() => {
+      document.getElementById('collection-title').focus({ preventScroll: true });
+      document.getElementById('collection').scrollIntoView({ block: 'start' });
+    });
   }
 
   function changeQuantity(name, change) {
@@ -95,12 +160,7 @@ function App() {
         <div className="shell navigation">
           <button className="mobile-menu icon-button" aria-label="Open menu" onClick={() => setPanel('menu')}><Menu /></button>
           <Brand />
-          <nav aria-label="Main navigation">
-            <button onClick={() => shop('All Products')}>Shop <ChevronDown /></button>
-            <button onClick={() => shop('CBD Drinks')}>Drinks <ChevronDown /></button>
-            <button onClick={() => shop('CBD Snacks')}>Snacks <ChevronDown /></button>
-            <a href="#about">About</a>
-          </nav>
+          <ShopNavigation onSelect={shop} />
           <div className="controls">
             <button className="icon-button" aria-label="Search products" onClick={() => setPanel('search')}><Search /></button>
             <button className="icon-button account" aria-label="Account" onClick={() => setPanel('account')}><UserRound /></button>
@@ -135,7 +195,7 @@ function App() {
           </nav>
           <section className="collection" id="collection" aria-labelledby="collection-title">
             <div className="collection-intro">
-              <h2 id="collection-title">{filter === 'Best Sellers' ? 'Our Best Sellers' : filter}</h2>
+              <h2 id="collection-title" tabIndex={-1}>{filter === 'Best Sellers' ? 'Our Best Sellers' : filter}</h2>
               {filter === 'Best Sellers' && <p>Customer favorites for<br /> a reason.</p>}
               <button className="pill pill-small" onClick={() => shop(filter === 'Best Sellers' ? 'All Products' : 'Best Sellers')}>
                 {filter === 'Best Sellers' ? 'Shop All Products' : 'Shop Best Sellers'} <ArrowRight />

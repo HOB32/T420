@@ -35,6 +35,31 @@ h1, h2, h3, p { margin: 0; }
 .navigation nav a, .navigation nav button { display: inline-flex; align-items: center; gap: .2rem; padding: .55rem 0; border: 0; background: none; text-decoration: none; font-size: .91rem; font-weight: 730; }
 .navigation nav a:hover, .navigation nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .navigation nav svg { width: 14px; height: 14px; }
+.nav-disclosure { position: relative; }
+.nav-disclosure > button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.nav-options {
+  position: absolute;
+  top: calc(100% + .35rem);
+  left: -.8rem;
+  z-index: 2;
+  min-width: max-content;
+  margin: 0;
+  padding: .36rem;
+  list-style: none;
+  border: 1px solid #1b39282b;
+  border-radius: .65rem;
+  background: var(--cream);
+  box-shadow: 0 .75rem 1.7rem #1b39281f;
+}
+.navigation nav .nav-options button {
+  display: block;
+  width: 100%;
+  padding: .55rem .72rem;
+  border-radius: .4rem;
+  text-align: left;
+}
+.navigation nav .nav-options button:hover { background: #e9eddc; text-decoration: none; }
+
 .controls { justify-content: flex-end; gap: clamp(.4rem, 1.4vw, 1.35rem); }
 .icon-button { position: relative; }
 .icon-button svg { width: 25px; height: 25px; stroke-width: 1.8; }
