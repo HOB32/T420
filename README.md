@@ -20,3 +20,5 @@ Run `npm run build` to compile the site into `dist/`, and `npm run preview` to s
 - `public/images/` contains generated WebP mockups for the hero and product imagery.
 
 The catalog and shipping copy come from the design direction and are sample content. The demo cart persists within the current browser tab. Favourites are stored in the current browser. Checkout, inventory, accounts and payments are unconnected.
+
+Product offers use sample USD prices, pack sizes, and stock for preview. Replace offers and illustrative photos with approved product data and assets. Fill the ingredient, allergen, and CBD content fields with verified values before launch.

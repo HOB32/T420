@@ -1,6 +1,6 @@
 import React from 'react';
 import { Heart, Plus } from 'lucide-react';
-import { productHref } from './catalog.js';
+import { formatPrice, productHref } from './catalog.js';
 
 export function FavouriteButton({ product, saved, onToggle }) {
   return (
@@ -30,11 +30,19 @@ export function ProductGrid({ items, onAdd, favourites, onToggle }) {
             <div className="product-info">
               <p>{product.type}</p>
               <h3>{product.name}</h3>
+              <div className="card-offer">
+                <strong>{formatPrice(product.offer.priceCents)}</strong>
+                <span>{product.offer.packSize}</span>
+              </div>
+              {product.offer.sample && <span className="offer-note">Sample price and pack</span>}
             </div>
           </a>
           <FavouriteButton product={product} saved={favourites.includes(product.id)} onToggle={onToggle} />
-          <button type="button" className="add" onClick={() => onAdd(product.id, 1)}>
-            <Plus aria-hidden="true" /> Add to Cart<span className="sr-only">, {product.name}</span>
+          <button type="button" className="add" disabled={!product.offer.available} onClick={() => onAdd(product.id, 1)}>
+            {product.offer.available && <Plus aria-hidden="true" />}
+            {product.offer.available ? 'Add to Cart' : 'Sold out'}
+            {!product.offer.available && product.offer.sample && ' (sample)'}
+            <span className="sr-only">, {product.name}</span>
           </button>
         </article>
       ))}

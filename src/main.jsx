@@ -197,6 +197,7 @@ function App() {
   }
 
   function changeQuantity(id, change) {
+    if (change > 0 && !products.find((product) => product.id === id)?.offer.available) return;
     setBag((current) => {
       const next = { ...current };
       const quantity = (next[id] ?? 0) + change;
@@ -336,13 +337,13 @@ function App() {
           {panel === 'bag' && <>
             {count === 0 && <p>Your cart is empty.</p>}
             <ul className="dialog-list">
-              {products.filter(({ id }) => bag[id]).map(({ id, name }) => (
+              {products.filter(({ id }) => bag[id]).map(({ id, name, offer }) => (
                 <li key={id}>
                   <a href={productHref(id)}>{name}</a>
                   <div className="quantity">
                     <button aria-label={`Remove one ${name}`} onClick={() => changeQuantity(id, -1)}><Minus /></button>
                     <span aria-live="polite">{bag[id]}</span>
-                    <button aria-label={`Add one ${name}`} onClick={() => changeQuantity(id, 1)}><Plus /></button>
+                    <button aria-label={`Add one ${name}`} disabled={!offer.available} onClick={() => changeQuantity(id, 1)}><Plus /></button>
                   </div>
                 </li>
               ))}

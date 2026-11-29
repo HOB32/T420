@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
 import { ChevronRight, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { FavouriteButton } from './ProductCard.jsx';
-import { collectionHref } from './catalog.js';
+import { collectionHref, formatPrice } from './catalog.js';
 
 export default function ProductPage({ product, onAdd, saved, onToggle }) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const category = product.categories[0];
+  const { offer, details } = product;
+  const productDetails = [
+    ['Pack size', offer.packSize],
+    ['Ingredients', details.ingredients],
+    ['Allergens', details.allergens],
+    ['CBD content', details.cbdContent],
+  ];
   const photoAlts = [product.name, product.detailAlt];
 
   return (
@@ -23,6 +30,7 @@ export default function ProductPage({ product, onAdd, saved, onToggle }) {
           <div className="gallery-main" style={{ '--product-color': product.color }}>
             <img src={product.photos[activePhoto]} alt={photoAlts[activePhoto]} fetchPriority="high" />
           </div>
+          <p className="photo-note">Illustrative product images</p>
           <div className="gallery-thumbs" role="group" aria-label="Product photos">
             {product.photos.map((src, index) => (
               <button
@@ -43,8 +51,18 @@ export default function ProductPage({ product, onAdd, saved, onToggle }) {
             <h1 id="product-title">{product.name}</h1>
             <FavouriteButton product={product} saved={saved} onToggle={onToggle} />
           </div>
+          <div className="offer-summary">
+            <strong>{formatPrice(offer.priceCents)}</strong>
+            <span>{offer.packSize}</span>
+          </div>
+          <p className="offer-availability">
+            <span className={offer.available ? 'stock-available' : 'stock-unavailable'}>
+              {offer.available ? 'In stock' : 'Sold out'}
+            </span>
+            {offer.sample && <span className="offer-note">Sample price, pack and stock</span>}
+          </p>
           <p className="product-description">{product.description}</p>
-          <div className="product-purchase">
+          {offer.available && <div className="product-purchase">
             <p id="product-quantity-label">Quantity</p>
             <div className="purchase-controls">
               <div className="quantity quantity-stepper" role="group" aria-labelledby="product-quantity-label">
@@ -60,7 +78,18 @@ export default function ProductPage({ product, onAdd, saved, onToggle }) {
                 <ShoppingCart aria-hidden="true" /> Add to Cart
               </button>
             </div>
-          </div>
+          </div>}
+          <details className="product-specifications" open>
+            <summary>Product details</summary>
+            <dl>
+              {productDetails.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value ?? 'Awaiting verification'}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </div>
       </section>
     </>

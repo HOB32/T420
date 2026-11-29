@@ -11,6 +11,8 @@ export const categories = [
 export const products = [
   {
     id: 'berry-calm',
+    offer: { priceCents: 1799, packSize: '6 cans', available: true, sample: true },
+    details: { ingredients: null, allergens: null, cbdContent: null },
     name: 'Berry Calm',
     type: 'CBD Sparkling Drink',
     categories: ['Drinks'],
@@ -22,6 +24,8 @@ export const products = [
   },
   {
     id: 'chill-bites',
+    offer: { priceCents: 899, packSize: '1 pouch', available: true, sample: true },
+    details: { ingredients: null, allergens: null, cbdContent: null },
     name: 'Chill Bites',
     type: 'Fruit Gummies',
     categories: ['Snacks', 'More Goodies'],
@@ -33,6 +37,8 @@ export const products = [
   },
   {
     id: 'dream-berry',
+    offer: { priceCents: 1799, packSize: '6 cans', available: true, sample: true },
+    details: { ingredients: null, allergens: null, cbdContent: null },
     name: 'Dream Berry',
     type: 'CBD Sparkling Drink',
     categories: ['Drinks'],
@@ -43,6 +49,8 @@ export const products = [
   },
   {
     id: 'chocolate-oat-bar',
+    offer: { priceCents: 399, packSize: '1 bar', available: true, sample: true },
+    details: { ingredients: null, allergens: null, cbdContent: null },
     name: 'Chocolate Oat Bar',
     type: 'Snack Bar',
     categories: ['Snack Bars', 'Snacks'],
@@ -53,6 +61,8 @@ export const products = [
   },
   {
     id: 'citrus-focus',
+    offer: { priceCents: 1799, packSize: '6 cans', available: false, sample: true },
+    details: { ingredients: null, allergens: null, cbdContent: null },
     name: 'Citrus Focus',
     type: 'CBD Sparkling Drink',
     categories: ['Drinks'],
@@ -66,3 +76,10 @@ export const products = [
 export const productHref = (id) => `?product=${encodeURIComponent(id)}`;
 export const collectionHref = (name) => `?collection=${encodeURIComponent(name)}`;
 export const collectionNames = ['Best Sellers', 'All Products', ...categories.map(({ name }) => name)];
+
+const priceFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+
+export const formatPrice = (cents) => priceFormatter.format(cents / 100);

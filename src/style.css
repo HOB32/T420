@@ -409,3 +409,37 @@ footer p { font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) {
   .category img, .product-photo img { transition: none; }
 }
+
+.card-offer, .offer-summary, .offer-availability {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+}
+.card-offer { margin-top: .65rem; }
+.card-offer strong { font-size: 1rem; }
+.card-offer span, .offer-summary span { color: #49634f; font-weight: 650; }
+.card-offer span { font-size: .83rem; }
+.offer-note, .photo-note { color: #49634f; font-size: .77rem; }
+.offer-note { display: inline-block; margin-top: .23rem; }
+.offer-summary { margin-top: 1rem; }
+.offer-summary strong { font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -.055em; }
+.offer-availability { margin-top: .35rem; }
+.stock-available, .stock-unavailable { font-size: .85rem; font-weight: 750; }
+.stock-unavailable { color: #8d3747; }
+.product-summary .product-description { margin-top: 1.15rem; }
+.photo-note { margin-top: .55rem; }
+.add:disabled, .quantity button:disabled { opacity: .6; cursor: default; }
+.add:disabled:hover { background: transparent; }
+.product-specifications { margin-top: 1.35rem; padding: .85rem 0; border-block: 1px solid var(--line); }
+.product-specifications summary { font-weight: 760; cursor: pointer; }
+.product-specifications dl { margin: .6rem 0 0; }
+.product-specifications dl div {
+  display: grid;
+  grid-template-columns: minmax(6.6rem, 1fr) 1.65fr;
+  gap: .7rem;
+  font-size: .88rem;
+  padding: .32rem 0;
+}
+.product-specifications dt { font-weight: 680; }
+.product-specifications dd { margin: 0; color: #49634f; }
